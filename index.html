@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Form Builder with Logic Rules</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1 class="app-title">
+                    <i class="fas fa-wand-magic-sparkle"></i>
+                    Smart Form Builder
+                </h1>
+                <div class="form-title-container">
+                    <input type="text" id="formTitle" value="My Form" placeholder="Form Title">
+                    <span class="form-status">Draft</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="newFormBtn" class="btn btn-secondary" title="New Form (Ctrl+N)">
+                    <i class="fas fa-file"></i> New
+                </button>
+                <button id="saveFormBtn" class="btn btn-primary" title="Save (Ctrl+S)">
+                    <i class="fas fa-save"></i> Save
+                </button>
+                <div class="dropdown">
+                    <button class="btn btn-secondary" id="exportBtn">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="#" id="exportJSON">Export as JSON</a>
+                        <a href="#" id="exportHTML">Export as HTML</a>
+                        <a href="#" id="copyEmbed">Copy Embed Code</a>
+                    </div>
+                </div>
+                <button id="themeToggle" class="btn btn-icon" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="helpBtn" class="btn btn-icon" title="Help">
+                    <i class="fas fa-question-circle"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Left Sidebar - Field Library -->
+            <aside class="sidebar left-sidebar">
+                <div class="sidebar-header">
+                    <h3><i class="fas fa-shapes"></i> Field Library</h3>
+                    <div class="search-box">
+                        <input type="text" placeholder="Search fields..." id="fieldSearch">
+                    </div>
+                </div>
+                <div class="field-categories">
+                    <div class="category active" data-category="basic">Basic Inputs</div>
+                    <div class="category" data-category="advanced">Advanced</div>
+                    <div class="category" data-category="layout">Layout</div>
+                </div>
+                <div class="fields-container">
+                    <div class="field-list" id="fieldList">
+                        <!-- Fields will be populated by JS -->
+                    </div>
+                </div>
+                <div class="templates-section">
+                    <h4><i class="fas fa-layer-group"></i> Templates</h4>
+                    <div class="templates-list" id="templatesList">
+                        <!-- Templates will be populated by JS -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center Canvas - Form Builder -->
+            <section class="canvas-container">
+                <div class="canvas-header">
+                    <div class="canvas-tabs">
+                        <button class="tab-btn active" data-tab="builder">
+                            <i class="fas fa-pen-ruler"></i> Builder
+                        </button>
+                        <button class="tab-btn" data-tab="preview">
+                            <i class="fas fa-play"></i> Preview
+                        </button>
+                        <button class="tab-btn" data-tab="logic">
+                            <i class="fas fa-sitemap"></i> Logic Rules
+                        </button>
+                    </div>
+                    <div class="canvas-actions">
+                        <button id="addPageBtn" class="btn btn-sm">
+                            <i class="fas fa-plus"></i> Add Page
+                        </button>
+                        <button id="undoBtn" class="btn btn-icon btn-sm" title="Undo (Ctrl+Z)">
+                            <i class="fas fa-undo"></i>
+                        </button>
+                        <button id="redoBtn" class="btn btn-icon btn-sm" title="Redo (Ctrl+Y)">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="canvas-content">
+                    <!-- Builder Tab -->
+                    <div class="tab-content active" id="builderTab">
+                        <div class="pages-container">
+                            <div class="pages-tabs" id="pagesTabs">
+                                <!-- Page tabs will be populated by JS -->
+                            </div>
+                            <div class="page-content" id="pageContent">
+                                <div class="drop-zone" id="formCanvas">
+                                    <div class="empty-state">
+                                        <i class="fas fa-hand-pointer"></i>
+                                        <h3>Drag fields here to start building</h3>
+                                        <p>Or select a template from the left sidebar</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="canvas-footer">
+                            <div class="form-stats">
+                                <span id="fieldCount">0 fields</span>
+                                <span id="pageCount">1 page</span>
+                                <span id="ruleCount">0 rules</span>
+                            </div>
+                            <button id="runPreviewBtn" class="btn btn-success">
+                                <i class="fas fa-play-circle"></i> Run Preview
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Preview Tab -->
+                    <div class="tab-content" id="previewTab">
+                        <div class="preview-header">
+                            <div class="preview-controls">
+                                <button id="debugToggle" class="btn btn-sm">
+                                    <i class="fas fa-bug"></i> Debug Mode
+                                </button>
+                                <button id="resetPreview" class="btn btn-sm">
+                                    <i class="fas fa-redo"></i> Reset
+                                </button>
+                                <select id="devicePreview">
+                                    <option value="desktop">Desktop</option>
+                                    <option value="tablet">Tablet</option>
+                                    <option value="mobile">Mobile</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="preview-content">
+                            <div class="device-frame" id="deviceFrame">
+                                <div class="form-preview" id="formPreview">
+                                    <!-- Preview will be rendered here -->
+                                </div>
+                            </div>
+                            <div class="debug-panel" id="debugPanel">
+                                <h4><i class="fas fa-search"></i> Rule Debugger</h4>
+                                <div class="debug-log" id="debugLog">
+                                    <div class="debug-entry">
+                                        <span class="time">12:00:00</span>
+                                        <span class="message">No rules active</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Logic Rules Tab -->
+                    <div class="tab-content" id="logicTab">
+                        <div class="logic-header">
+                            <h3><i class="fas fa-project-diagram"></i> Logic Rules Engine</h3>
+                            <button id="addRuleBtn" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add Rule
+                            </button>
+                        </div>
+                        <div class="rules-container" id="rulesContainer">
+                            <!-- Rules will be populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Sidebar - Inspector -->
+            <aside class="sidebar right-sidebar">
+                <div class="sidebar-header">
+                    <h3><i class="fas fa-sliders-h"></i> Inspector</h3>
+                    <div class="selection-info" id="selectionInfo">
+                        No field selected
+                    </div>
+                </div>
+                <div class="inspector-content" id="inspectorContent">
+                    <div class="empty-inspector">
+                        <i class="fas fa-mouse-pointer"></i>
+                        <p>Select a field to edit its properties</p>
+                    </div>
+                    <!-- Inspector panels will be populated by JS -->
+                </div>
+                <div class="inspector-footer">
+                    <button id="deleteFieldBtn" class="btn btn-danger" disabled>
+                        <i class="fas fa-trash"></i> Delete Field
+                    </button>
+                    <button id="duplicateFieldBtn" class="btn btn-secondary" disabled>
+                        <i class="fas fa-copy"></i> Duplicate
+                    </button>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Bottom Control Bar -->
+        <footer class="control-bar">
+            <div class="control-left">
+                <button id="showSubmissions" class="btn btn-sm">
+                    <i class="fas fa-database"></i> Submissions
+                </button>
+                <button id="importBtn" class="btn btn-sm">
+                    <i class="fas fa-upload"></i> Import JSON
+                </button>
+                <input type="file" id="importFile" accept=".json" hidden>
+            </div>
+            <div class="control-center">
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                    <span>Form Completion</span>
+                </div>
+            </div>
+            <div class="control-right">
+                <button id="publishBtn" class="btn btn-success">
+                    <i class="fas fa-rocket"></i> Publish Form
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="helpModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-question-circle"></i> Help & Documentation</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-sections">
+                    <div class="help-section">
+                        <h4>Building Rules</h4>
+                        <p>Create conditional logic with: WHEN [field] [operator] [value] THEN [action]</p>
+                        <p><strong>Example:</strong> WHEN "Age" greater than 18 THEN show "Drivers License Field"</p>
+                    </div>
+                    <div class="help-section">
+                        <h4>Calculations</h4>
+                        <p>Use expressions like: <code>field1 + field2 * 0.1</code></p>
+                        <p>Available functions: SUM(), AVG(), IF(condition, true_val, false_val)</p>
+                    </div>
+                    <div class="help-section">
+                        <h4>Keyboard Shortcuts</h4>
+                        <ul>
+                            <li><kbd>Ctrl+S</kbd> Save form</li>
+                            <li><kbd>Ctrl+Z</kbd> Undo</li>
+                            <li><kbd>Ctrl+Y</kbd> Redo</li>
+                            <li><kbd>Ctrl+F</kbd> Search fields</li>
+                            <li><kbd>Delete</kbd> Remove selected field</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="submissionsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-database"></i> Form Submissions</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="submissions-list" id="submissionsList">
+                    <!-- Submissions will be populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
